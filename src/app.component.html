@@ -1,0 +1,128 @@
+<div class="min-h-screen bg-gray-50 pb-20">
+  <!-- Header -->
+  <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-10">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-blue-600 text-white p-2 rounded-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-gray-900">وقتي (My Time)</h1>
+          <p class="text-xs text-gray-500 hidden sm:block">{{ getDateString() }}</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2 bg-gray-100 p-1 rounded-lg">
+        <button 
+          (click)="activeTab.set('tasks')"
+          class="px-4 py-1.5 rounded-md text-sm font-medium transition-all"
+          [class.bg-white]="activeTab() === 'tasks'"
+          [class.shadow-sm]="activeTab() === 'tasks'"
+          [class.text-gray-900]="activeTab() === 'tasks'"
+          [class.text-gray-500]="activeTab() !== 'tasks'"
+        >
+          مهامي
+        </button>
+        <button 
+          (click)="activeTab.set('planner')"
+          class="px-4 py-1.5 rounded-md text-sm font-medium transition-all flex items-center gap-2"
+          [class.bg-white]="activeTab() === 'planner'"
+          [class.shadow-sm]="activeTab() === 'planner'"
+          [class.text-indigo-600]="activeTab() === 'planner'"
+          [class.text-gray-500]="activeTab() !== 'planner'"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+          ذكاء
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    @if (activeTab() === 'tasks') {
+      <div class="animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <!-- Stats -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-gray-500 text-sm mb-1">المهام المتبقية</p>
+            <p class="text-3xl font-bold text-blue-600">{{ taskService.activeTasksCount() }}</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-gray-500 text-sm mb-1">تم إنجازها</p>
+            <p class="text-3xl font-bold text-green-600">{{ taskService.completedTasksCount() }}</p>
+          </div>
+        </div>
+
+        <!-- Add Task Input -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-8">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+              <input 
+                type="text" 
+                [(ngModel)]="newTaskTitle"
+                (keydown.enter)="addTask()"
+                placeholder="أضف مهمة جديدة..." 
+                class="w-full pl-4 pr-10 py-3 rounded-xl bg-gray-50 border-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400"
+              >
+              <div class="absolute inset-y-0 left-3 flex items-center">
+                 <select 
+                  [(ngModel)]="newTaskPriority"
+                  class="bg-transparent border-none text-xs text-gray-500 focus:ring-0 cursor-pointer hover:text-gray-700"
+                  title="الأولوية"
+                 >
+                   <option value="عالية">عالية</option>
+                   <option value="متوسطة">متوسطة</option>
+                   <option value="منخفضة">منخفضة</option>
+                 </select>
+              </div>
+            </div>
+            <button 
+              (click)="addTask()"
+              [disabled]="!newTaskTitle.trim()"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-medium transition-all shadow-lg shadow-blue-200 disabled:opacity-50 disabled:shadow-none flex items-center justify-center gap-2"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+              <span class="sm:hidden">إضافة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Task List -->
+        <div class="space-y-1">
+          @if (taskService.sortedTasks().length === 0) {
+            <div class="text-center py-16">
+              <div class="bg-gray-100 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
+                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-medium text-gray-900">لا توجد مهام حالياً</h3>
+              <p class="text-gray-500 mt-2">ابدأ بإضافة مهام جديدة أو استخدم المخطط الذكي</p>
+              <button (click)="activeTab.set('planner')" class="mt-4 text-indigo-600 hover:text-indigo-700 font-medium">جرب المخطط الذكي &larr;</button>
+            </div>
+          } @else {
+            @for (task of taskService.sortedTasks(); track task.id) {
+              <app-task-item 
+                [task]="task"
+                (onToggle)="handleToggle($event)"
+                (onDelete)="handleDelete($event)"
+              ></app-task-item>
+            }
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <app-smart-planner></app-smart-planner>
+      </div>
+    }
+
+  </main>
+</div>
